@@ -1,0 +1,11 @@
+<resources>
+    <!-- Window theme only; everything you see is drawn by Compose (ui/theme/Theme.kt). -->
+    <style name="Theme.LinkAceTools" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- See-through window for the share popup, so it floats over the app you shared from. -->
+    <style name="Theme.LinkAceTools.Translucent" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

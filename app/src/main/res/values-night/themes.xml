@@ -1,0 +1,4 @@
+<resources>
+    <!-- Dark window background in dark mode, so there's no white flash on launch. -->
+    <style name="Theme.LinkAceTools" parent="android:Theme.Material.NoActionBar" />
+</resources>
