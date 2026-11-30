@@ -4,13 +4,16 @@
  */
 package net.pkfat.linkacetools.mobile.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -34,17 +38,25 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import net.pkfat.linkacetools.mobile.R
 import net.pkfat.linkacetools.mobile.ui.theme.LinkAceBlue
 
-/** The blue bar across the top of every screen, like the Sidebar Browser's header. */
+/**
+ * The blue bar across the top of every screen, like the Sidebar Browser's header.
+ * With no [title], it shows the LinkAce logo instead; [onLogoClick] makes the
+ * logo open LinkAce, just like clicking it in the sidebar does.
+ */
 @Composable
 fun BrandHeader(
-    title: String,
+    title: String?,
     navigation: (@Composable () -> Unit)? = null,
+    onLogoClick: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -58,13 +70,27 @@ fun BrandHeader(
     ) {
         CompositionLocalProvider(LocalContentColor provides Color.White) {
             if (navigation != null) navigation() else Spacer(Modifier.width(12.dp))
-            Text(
-                title,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            if (title != null) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                Row(Modifier.weight(1f)) {
+                    Image(
+                        painter = painterResource(R.drawable.linkace_header),
+                        contentDescription = "LinkAce",
+                        modifier = Modifier
+                            .height(32.dp)
+                            .aspectRatio(528f / 154f)
+                            .clip(RoundedCornerShape(4.dp))
+                            .clickable(enabled = onLogoClick != null) { onLogoClick?.invoke() },
+                    )
+                }
+            }
             actions()
         }
     }

@@ -147,8 +147,13 @@ fun BrowseScreen(config: Config, onOpenSettings: () -> Unit) {
             }
         }
         BrandHeader(
-            title = currentOpen ?: "LinkAce Tools",
+            title = currentOpen, // no group open: show the LinkAce logo
             navigation = if (currentOpen != null) backButton else null,
+            onLogoClick = if (config.isComplete) {
+                { openInBrowser(context, config.serverUrl) }
+            } else {
+                null
+            },
             actions = {
                 if (config.isComplete) {
                     IconButton(onClick = { if (openName != null) linksReload++ else groupsReload++ }) {
