@@ -42,6 +42,20 @@ class LinkAceApi(private val baseUrl: String, private val token: String) {
     suspend fun tags(): List<LinkAceTag> =
         fetchAll("/api/v2/tags", LinkAceTag.serializer()).sortedBy { it.name.lowercase() }
 
+    /**
+     * Links in one list ([listId]), or in no list at all when [listId] is null.
+     * Uses search/links like the Sidebar Browser, since it includes each link's tags.
+     */
+    suspend fun linksInList(listId: Long?): List<LinkAceLink> =
+        searchLinks(if (listId == null) "empty_lists=1" else "only_lists=$listId")
+
+    /** Links with one tag ([tagId]), or with no tags when [tagId] is null. */
+    suspend fun linksWithTag(tagId: Long?): List<LinkAceLink> =
+        searchLinks(if (tagId == null) "empty_tags=1" else "only_tags=$tagId")
+
+    private suspend fun searchLinks(filter: String): List<LinkAceLink> =
+        fetchAll("/api/v2/search/links?$filter&order_by=title:asc", LinkAceLink.serializer())
+
     suspend fun createLink(link: NewLink) {
         val body = json.encodeToString(NewLink.serializer(), link)
             .toRequestBody("application/json".toMediaType())
@@ -52,9 +66,10 @@ class LinkAceApi(private val baseUrl: String, private val token: String) {
     // (same approach as the Sidebar Browser).
     private suspend fun <T> fetchAll(path: String, item: KSerializer<T>): List<T> {
         val all = mutableListOf<T>()
+        val sep = if ('?' in path) "&" else "?"
         var page = 1
         do {
-            val body = execute(request("$path?per_page=$PAGE_SIZE&page=$page").get().build())
+            val body = execute(request("$path${sep}per_page=$PAGE_SIZE&page=$page").get().build())
             val parsed = json.decodeFromString(Page.serializer(item), body)
             all += parsed.data
             page++

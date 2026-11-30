@@ -22,8 +22,8 @@ android {
         minSdk = 27
         targetSdk = 35
         // Bump both for every release. The tag (v0.1.0) must match versionName.
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     signingConfigs {

@@ -21,6 +21,15 @@ data class LinkAceList(val id: Long, val name: String)
 @Serializable
 data class LinkAceTag(val id: Long, val name: String)
 
+/** A saved link, as returned by /api/v2/search/links (which includes its tags). */
+@Serializable
+data class LinkAceLink(
+    val id: Long,
+    val url: String,
+    val title: String? = null,
+    val tags: List<LinkAceTag> = emptyList(),
+)
+
 /**
  * Body for POST /api/v2/links. LinkAce accepts list and tag *names* here and
  * creates any that don't exist yet, so the app never has to look up IDs.
