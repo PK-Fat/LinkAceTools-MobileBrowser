@@ -57,7 +57,10 @@ class LinkAceApi(private val baseUrl: String, private val token: String) {
         fetchAll("/api/v2/search/links?$filter&order_by=title:asc", LinkAceLink.serializer())
 
     suspend fun createLink(link: NewLink) {
+        // Sent as bytes on purpose: OkHttp turns a String body's type into
+        // "application/json; charset=utf-8", and LinkAce rejects that with 415.
         val body = json.encodeToString(NewLink.serializer(), link)
+            .toByteArray(Charsets.UTF_8)
             .toRequestBody("application/json".toMediaType())
         execute(request("/api/v2/links").post(body).build())
     }
